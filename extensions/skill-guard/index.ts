@@ -23,6 +23,8 @@ import { contractOf, decide, commandCloses, gateText, grantFor, needsGate, needs
 import { findRoot, readState, stateBroken, statePath, writeState } from "./state.ts";
 
 export default function (pi: ExtensionAPI): void {
+	// Another skill flow (e.g. `pi-pstack`) runs with the guard off: its own `tdd` is not this flow's phase.
+	if (process.env.PI_MATT_GUARD === "0") return;
 	const state: GuardState = { phase: null, gatesPassed: [] };
 	/** `${phase}:${tool}` the user already allowed, so one answer does not cost a dialog per call. */
 	const allowed = new Set<string>();

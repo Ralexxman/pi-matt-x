@@ -83,6 +83,17 @@ test("cold start lets any tool through", async () => {
 	assert.equal(await h.fire("tool_call", write), undefined);
 });
 
+test("PI_MATT_GUARD=0 registers nothing, so a same-named skill from another flow is not a phase", async () => {
+	process.env.PI_MATT_GUARD = "0";
+	try {
+		const h = harness("ok");
+		assert.equal(await h.fire("tool_call", readSkill("tdd")), undefined);
+		assert.equal(await h.fire("tool_call", write), undefined);
+	} finally {
+		delete process.env.PI_MATT_GUARD;
+	}
+});
+
 test("reading a skill moves to its phase, and code waits for a phase that writes it", async () => {
 	const h = harness("ok");
 	assert.equal(await h.fire("tool_call", readSkill("grilling")), undefined);
